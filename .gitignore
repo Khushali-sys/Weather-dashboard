@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Data files (generated at runtime)
+data/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Build output (if any)
+dist/
+build/
+
+# Coverage reports
+coverage/
+.nyc_output/
+
+# Package lock (optional - remove if you want to commit it)
+# package-lock.json

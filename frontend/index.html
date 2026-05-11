@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>Smart Weather Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    <link rel="stylesheet" href="styles/advanced-features.css">
+</head>
+<body class="weather-night theme-dark">
+    <div id="backgroundGradient" class="background-gradient"></div>
+
+    <div class="page-shell">
+        <header class="header">
+            <div class="header-content">
+                <div class="branding">
+                    <p class="eyebrow">Live conditions and planning insights</p>
+                    <h1>Weather Dashboard</h1>
+                    <p class="hero-copy">
+                        Search any city, view a five-day outlook, and get practical recommendations for the day ahead.
+                    </p>
+                </div>
+
+                <div class="header-actions">
+                    <div class="theme-switcher">
+                        <button id="themeLightBtn" class="theme-btn" title="Light Theme" type="button">Light</button>
+                        <button id="themeDarkBtn" class="theme-btn" title="Dark Theme" type="button">Dark</button>
+                        <button id="themeToggleBtn" class="theme-btn" title="Auto Theme" type="button">Auto</button>
+                    </div>
+                    <button id="analyticsBtn" class="debug-btn" type="button">Analytics</button>
+                </div>
+            </div>
+
+            <div class="search-section glass-panel">
+                <div class="search-box">
+                    <input
+                        type="text"
+                        id="searchInput"
+                        class="search-input"
+                        placeholder="Search for a city, for example Mumbai or London, UK"
+                        aria-label="Search for a city"
+                    >
+                    <button
+                        id="searchBtn"
+                        class="search-btn"
+                        aria-label="Search"
+                        type="button"
+                        data-event="search_button_click"
+                    >
+                        Search
+                    </button>
+                </div>
+
+                <div class="search-tools">
+                    <button
+                        id="geolocationBtn"
+                        class="geolocation-btn"
+                        title="Use my location"
+                        aria-label="Use my location"
+                        type="button"
+                        data-event="geolocation_click"
+                    >
+                        Use My Location
+                    </button>
+                    <button
+                        id="favoritesBtn"
+                        class="favorites-btn"
+                        title="Manage favorite cities"
+                        type="button"
+                    >
+                        Favorites
+                    </button>
+                </div>
+
+                <div id="searchSuggestions" class="search-suggestions"></div>
+            </div>
+        </header>
+
+        <div id="alertContainer" class="alert-container"></div>
+
+        <main class="main-content">
+            <section class="hero-summary glass-panel">
+                <div>
+                    <p class="section-kicker">Plan faster</p>
+                    <h2>Clear weather context without the clutter</h2>
+                    <p>
+                        The dashboard highlights temperature, comfort, wind, visibility, and useful recommendations in one place.
+                    </p>
+                </div>
+                <div class="hero-summary-grid">
+                    <div class="summary-chip">
+                        <span class="summary-chip-label">Coverage</span>
+                        <strong>Global city search</strong>
+                    </div>
+                    <div class="summary-chip">
+                        <span class="summary-chip-label">Forecast</span>
+                        <strong>5 day outlook</strong>
+                    </div>
+                    <div class="summary-chip">
+                        <span class="summary-chip-label">Insights</span>
+                        <strong>Wear, health, activities</strong>
+                    </div>
+                </div>
+            </section>
+
+            <div id="spinnerContainer" class="spinner-container" style="display: none;">
+                <div class="spinner"></div>
+                <p>Loading weather data...</p>
+            </div>
+
+            <section id="emptyState" class="empty-state glass-panel">
+                <div class="empty-state-content">
+                    <div class="empty-state-icon">Weather</div>
+                    <h2>Start with a city search</h2>
+                    <p>Enter a city name or use your current location to load the latest conditions and forecast.</p>
+                    <button id="emptyStateGeoBtn" class="btn-primary" type="button">Use My Location</button>
+                </div>
+            </section>
+
+            <section id="currentWeather" class="current-weather" style="display: none;">
+                <div class="weather-card glass-panel">
+                    <div class="weather-status-row">
+                        <span class="weather-badge">Current Conditions</span>
+                        <span id="weatherSummary" class="weather-summary">Ready for the day</span>
+                    </div>
+
+                    <div class="weather-main">
+                        <div class="weather-left">
+                            <div class="weather-icon-frame">
+                                <img id="weatherIconImage" class="weather-icon-image" alt="Weather icon">
+                                <div id="weatherIconLarge" class="weather-icon-large">Weather</div>
+                            </div>
+                        </div>
+
+                        <div class="weather-right">
+                            <div class="weather-header">
+                                <h2 id="cityName" class="city-name">City</h2>
+                                <p id="dateTime" class="date-time">Date</p>
+                            </div>
+
+                            <div class="weather-temp-section">
+                                <div class="temperature-display">
+                                    <span id="temperature" class="temperature">--C</span>
+                                    <span id="weatherDescription" class="weather-description">--</span>
+                                </div>
+                                <div class="feels-like">
+                                    Feels like <span id="feelsLike">--C</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="weather-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Humidity</span>
+                            <span id="humidity" class="detail-value">--%</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Wind Speed</span>
+                            <span id="windSpeed" class="detail-value">-- km/h</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Pressure</span>
+                            <span id="pressure" class="detail-value">-- hPa</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Visibility</span>
+                            <span id="visibility" class="detail-value">-- km</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="forecastSection" class="forecast-section" style="display: none;">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Forecast</p>
+                        <h3 class="section-title">Five Day Outlook</h3>
+                    </div>
+                </div>
+                <div id="forecastContainer" class="forecast-container"></div>
+            </section>
+
+            <section id="insightsPanel" class="insights-panel glass-panel" style="display: none;">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Insights</p>
+                        <h3>Recommendations for Today</h3>
+                    </div>
+                </div>
+                <div id="insightsSummary" class="insights-summary"></div>
+                <div id="insightsClothing" class="insights-clothing"></div>
+                <div id="insightsActivities" class="insights-activities"></div>
+                <div id="insightsHealth" class="insights-health"></div>
+            </section>
+
+            <section id="historySection" class="history-section" style="display: none;">
+                <div class="history-header">
+                    <div>
+                        <p class="section-kicker">History</p>
+                        <h3 class="section-title">Recent Searches</h3>
+                    </div>
+                    <button
+                        id="clearHistoryBtn"
+                        class="clear-history-btn"
+                        title="Clear search history"
+                        aria-label="Clear search history"
+                        type="button"
+                    >
+                        Clear
+                    </button>
+                </div>
+                <div id="historyContainer" class="history-container"></div>
+            </section>
+
+            <section id="analyticsPanel" class="analytics-panel glass-panel" style="display: none;">
+                <h3>Performance Analytics</h3>
+                <div id="analyticsReport"></div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>Weather data is provided by WeatherAPI.</p>
+        </footer>
+    </div>
+
+    <div id="favoritesModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <button class="close-btn" type="button" aria-label="Close favorites modal">&times;</button>
+            <h2>Favorite Cities</h2>
+            <div id="favoritesList" class="favorites-list"></div>
+            <button id="addFavoriteBtn" class="btn-primary" type="button">Add Favorite</button>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/geolocation.js"></script>
+    <script src="js/dom.js"></script>
+    <script src="js/enhanced-storage.js"></script>
+    <script src="js/cache.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/themes.js"></script>
+    <script src="js/comparison.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/insights.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator && 'caches' in window) {
+            navigator.serviceWorker.register('./service-worker.js')
+                .then(() => {
+                    console.log('Service Worker registered');
+                })
+                .catch((error) => {
+                    console.log('Service Worker registration failed:', error);
+                });
+        }
+    </script>
+</body>
+</html>
